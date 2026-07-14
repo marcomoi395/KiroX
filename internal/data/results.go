@@ -26,7 +26,9 @@ func SaveKiroSuccess(result map[string]interface{}, outDir string) error {
 	}
 	verify, _ := result["verify"].(map[string]interface{})
 	item := map[string]interface{}{
+		"accessToken":  at["accessToken"],
 		"refreshToken": at["refreshToken"],
+		"password":     result["password"],
 		"provider":     "BuilderId",
 		"clientId":     result["client_id"],
 		"clientSecret": result["client_secret"],

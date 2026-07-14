@@ -39,6 +39,8 @@ type Account struct {
 	Provider     string `json:"provider"`
 	Time         string `json:"time,omitempty"`
 	Subscription string `json:"subscription,omitempty"`
+	Password     string `json:"password,omitempty"`
+	AccessToken  string `json:"accessToken,omitempty"`
 }
 
 func qEndpoint(region string) string {

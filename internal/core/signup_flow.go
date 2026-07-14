@@ -287,9 +287,30 @@ func (r *Registrar) Step9SendOTP() error {
 		return err
 	}
 	if status != 200 {
-		if r.Cfg.Debug {
-			log.Printf("[DEBUG] send-otp 失败: status=%d, body=%s, fp_len=%d", status, string(respBody), len(fp))
+		// 始终记录详细错误信息用于诊断
+		log.Printf("[ERROR] send-otp 失败 (status=%d)", status)
+		log.Printf("[ERROR] 响应体: %s", string(respBody))
+		log.Printf("[DEBUG] 请求详情:")
+		log.Printf("  - workflowState 长度: %d", len(r.WorkflowState))
+		log.Printf("  - email: %s", r.Email)
+		log.Printf("  - fingerprint 长度: %d", len(fp))
+		log.Printf("  - ubid: %s", r.Ubid)
+		log.Printf("  - visitorId: %s", r.VisitorID)
+		log.Printf("  - cookies: awsccc=%v, ubid=%v, i18next=%v, d2c-token=%v",
+			r.Cookies["awsccc"] != "", r.Cookies["aws-user-profile-ubid"] != "",
+			r.Cookies["i18next"] != "", r.Cookies["awsd2c-token"] != "")
+		
+		// 尝试解析响应体中的错误信息
+		var errData map[string]interface{}
+		if err := json.Unmarshal(respBody, &errData); err == nil {
+			if msg, ok := errData["message"].(string); ok {
+				log.Printf("[ERROR] 服务器错误消息: %s", msg)
+			}
+			if code, ok := errData["code"].(string); ok {
+				log.Printf("[ERROR] 错误代码: %s", code)
+			}
 		}
+		
 		return fmt.Errorf("send-otp 失败 (%d)", status)
 	}
 	log.Println("验证码已发送")

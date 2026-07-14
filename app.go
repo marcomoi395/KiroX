@@ -386,6 +386,8 @@ func accountFromMap(m map[string]interface{}) subscription.Account {
 		Provider:     get("provider"),
 		Time:         get("time"),
 		Subscription: get("subscription"),
+		Password:     get("password"),
+		AccessToken:  get("accessToken"),
 	}
 }
 
